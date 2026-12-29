@@ -52,7 +52,7 @@ void handle_qmi_indication(void *data, enum qmi_service service, struct qmi_head
 		if (buf->msg_id == QMI_NAS_SERVING_SYSTEM_REPORT) {
 			struct nas_serving_system_ind *ind = NAS_SERVING_SYSTEM_IND_NEW;
 
-			rc = qmi_decode_message2(buf, len, ind);
+			rc = qril_qmi_decode_message(buf, len, ind);
 			if (rc < 0) {
 				log_error("Couldn't decode NAS serving system report: %s", strerror(rc));
 			}
@@ -92,7 +92,7 @@ void register_network_indications()
 	req->network_reject_information.enable_network_reject_indications = true;
 	req->network_reject_information.suppress_system_info_indications = false;
 
-	rc = libqril_send_message_ack_sync(req);
+	rc = libqril_send_message_ack_sync(&req->hdr);
 	log_info("Registered network indications, got response: %d", rc);
 
 	free(req);
@@ -164,7 +164,7 @@ int provision_first_sim()
 	memcpy((uint8_t*)req->application_information.application_identifier_value, aid, aid_len);
 	req->application_information.application_identifier_value_len = aid_len;
 
-	rc = libqril_send_message_ack_sync(req);
+	rc = libqril_send_message_ack_sync(&req->hdr);
 
 	free(req);
 	return rc;

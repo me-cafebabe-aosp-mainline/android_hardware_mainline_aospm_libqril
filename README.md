@@ -1,9 +1,9 @@
 # Libqril
 
 Libqril is a high-level library which encompasses event handling, async, service
-discovery, and state management for QMI messages. It is built on top of Bjorn
-Anderssons [QRTR](https://github.com/andersson/qrtr) and
-[QMIC](https://github.com/andersson/qmic) projects (with some additions). It's
+discovery, and state management for QMI messages. It is built on top of
+linux-msm [QRTR](https://github.com/linux-msm/qrtr) and the aospm fork of
+[QMIC](https://github.com/aospm/qmic). It's
 designed to offer a simple high level interface for communication with Qualcomm
 DSPs like the modem found on devices like the OnePlus 6 which use QRTR/QMI.
 
@@ -20,6 +20,13 @@ Refer to [libqril.h](/lib/libqril.h) for the API definition, and see
 
 ## Dependencies
 
-Libqril needs to be built against [this fork of
-QRTR](https://github.com/aospm/qrtr) and [this fork of
-QMIC](https://github.com/aospm/qmic).
+Libqril builds against the linux-msm QRTR library and the aospm fork of
+[QMIC](https://github.com/aospm/qmic). QMI headers and sources under `qmi/`
+are generated with `qmi/generate.sh`. Generated headers include
+`qril_qmi_types.h`, which provides the qmic `qmi_message_header` layout and
+the encode/decode helpers that sit on top of the current QRTR QMI API.
+
+QRTR APIs used only by this stack are prefixed with `qril_` in libqrtr:
+`qmi_header` and `qril_qmi_get_header()`. Signed QMI integer types
+(`QMI_SIGNED_*_BYTE`) are part of the shared codec because the generated
+NAS tables use them.

@@ -15,6 +15,9 @@
  * limitations under the License.
  */
 
+#ifndef ANDROID
+#define _GNU_SOURCE
+#endif
 #include <ctype.h>
 #include <errno.h>
 #include <stdint.h>
@@ -23,9 +26,6 @@
 #include <stdbool.h>
 #include <time.h>
 #include <errno.h>
-#ifndef ANDROID
-#define _GNU_SOURCE
-#endif
 #include <unistd.h>
 #include <pthread.h>
 

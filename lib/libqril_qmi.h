@@ -7,6 +7,7 @@
 #include "qmi_uim.h"
 #include "qmi_wda.h"
 #include "qmi_wds.h"
+#include "qmi_wms.h"
 
 #ifdef __cplusplus
 extern "C" {

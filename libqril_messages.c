@@ -104,7 +104,7 @@ struct message_lifetime {
  * the message was only written successfully if the number of bytes written
  * is less than @buf_len
  */
-static int _print_qmi_msg(struct qmi_header *hdr, const char *name, enum qmi_service service,
+static int _print_qmi_msg(const struct qmi_header *hdr, const char *name, enum qmi_service service,
 			  char *out_buf, size_t buf_len)
 {
 	return snprintf(out_buf, buf_len,
@@ -162,8 +162,8 @@ int _message_decode(struct message_lifetime *lt)
 		return -EINVAL;
 	}
 
-	ssize_t len = qmi_decode_message2(lt->buf, lt->buf_len, lt->resp_header);
-	if (len <= 0) {
+	ssize_t len = qril_qmi_decode_message(lt->buf, lt->buf_len, lt->resp_header);
+	if (len < 0) {
 		return len;
 	}
 
@@ -260,7 +260,7 @@ static void _recv_message(struct qrtr_packet *pkt, struct sockaddr_qrtr *sq)
 	char buf[256];
 	int rc;
 
-	hdr = qmi_get_header(pkt);
+	hdr = qril_qmi_get_header(pkt);
 	if (!hdr) {
 		log_error("Couldn't decode message");
 		return;
@@ -513,7 +513,7 @@ int libqril_send_message_sync(struct qmi_message_header *msg, struct qmi_message
 	if (rc < 0)
 		return rc;
 
-	len = qmi_encode_message2(buf, QMI_MSG_MAX_SIZE, qmi_txn++, msg);
+	len = qril_qmi_encode_message(buf, QMI_MSG_MAX_SIZE, qmi_txn++, msg);
 	if (len < 0) {
 		log_error("Failed to encode message (%d)", len);
 		return len;
@@ -573,7 +573,7 @@ int libqril_send_message_async(struct qmi_message_header *msg, struct qmi_messag
 	if (rc < 0)
 		return rc;
 
-	len = qmi_encode_message2(buf, QMI_MSG_MAX_SIZE, qmi_txn++, msg);
+	len = qril_qmi_encode_message(buf, QMI_MSG_MAX_SIZE, qmi_txn++, msg);
 
 	if (len < 0) {
 		log_error("Failed to encode message (%d)", len);
@@ -612,7 +612,7 @@ int libqril_send_basic_request_async(enum qmi_service service, uint16_t message_
 	return libqril_send_message_async(&req, resp, cb_data, cb);
 }
 
-static struct _basic_qmi_response {
+struct _basic_qmi_response {
 	struct qmi_message_header hdr;
 	struct qmi_response_type_v01 res;
 };
@@ -634,7 +634,7 @@ int libqril_send_message_ack_sync(struct qmi_message_header *req)
 	struct _basic_qmi_response resp = { .hdr = { .qmi_header = { QMI_RESPONSE, 0, req->qmi_header.msg_id, 0 },
 					  .service = req->service, .ei = _basic_qmi_response_ei } };
 
-	int rc = libqril_send_message_sync(req, &resp);
+	int rc = libqril_send_message_sync(req, &resp.hdr);
 	if (rc)
 		return rc;
 	
@@ -655,7 +655,7 @@ int libqril_send_message_ack_async(struct qmi_message_header *req, void *cb_data
 	struct _basic_qmi_response resp = { .hdr = { .qmi_header = { QMI_RESPONSE, 0, req->qmi_header.msg_id, 0 },
 					  .service = req->service, .ei = _basic_qmi_response_ei } };
 
-	return libqril_send_message_async(req, &resp, cb_data, cb);
+	return libqril_send_message_async(req, &resp.hdr, cb_data, cb);
 }
 
 int libqril_send_message_basic_ack_sync(enum qmi_service service, uint16_t message_id)

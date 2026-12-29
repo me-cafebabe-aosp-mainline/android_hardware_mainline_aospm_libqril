@@ -3,6 +3,7 @@ cc = meson.get_compiler('c')
 fs = import('fs')
 
 qmic = find_program('qmic')
+qmi_generate = find_program('qmi/generate-one.sh')
 
 libqril_include = [
   include_directories('.'),
@@ -14,6 +15,7 @@ libqril_headers = [
   'lib/libqril.h',
   'lib/libqril_qmi.h',
   'lib/libqril_client.hh',
+  'lib/qril_qmi_types.h',
   # FIXME: these aren't super well suited here
   'lib/list.h',
   'lib/q_log.h',
@@ -32,6 +34,7 @@ libqril_src = [
   'lock_tracker.h',
   'q_log.c',
   'qmi_tlv.c',
+  'qril_qmi.c',
   #'qrild_link.cc',
   'timespec.c',
   'timespec.h',
@@ -46,6 +49,7 @@ qmi_srcs = [
   'qmi/qril_uim.qmi',
   'qmi/qril_wda.qmi',
   'qmi/qril_wds.qmi',
+  'qmi/qril_wms.qmi',
 ]
 
 qmi_generated = []
@@ -56,7 +60,7 @@ foreach qmi : qmi_srcs
     output: ['qmi_@0@.h'.format(basename),
              'qmi_@0@.c'.format(basename)],
     input: qmi,
-    command: [qmic, '-k', '-f', '@INPUT@', '-o', '@OUTDIR@'],
+    command: [qmi_generate, qmic, '@INPUT@', '@OUTDIR@'],
   )
 endforeach
 

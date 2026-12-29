@@ -1,7 +1,7 @@
 #ifndef __LIBQRIL_LIB_H__
 #define __LIBQRIL_LIB_H__
 
-#include "libqrtr.h"
+#include "qril_qmi_types.h"
 
 #include "q_log.h"
 #include "libqril_qmi.h"
@@ -57,7 +57,7 @@ struct libqril_events {
 	 * @service: The QMI service that sent the indication
 	 * @data: client data
 	 * @ind: The QMI indication message, this can be decoded by calling
-	 * qmi_decode_message2() with the appropriate message struct.
+	 * qril_qmi_decode_message() with the appropriate message struct.
 	 * @len: The length of the QMI message in bytes.
 	 * 
 	 * See examples/network_indications.c for example usage
